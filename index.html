@@ -11,6 +11,7 @@
 <meta property="og:description" content="We bring the van, the water and the brushes. You pick the wash and the time.">
 <meta property="og:image" content="https://jay87-jpg.github.io/rinse-car-wash/img/hero.webp">
 <meta name="theme-color" content="#0C2F38">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,600;125,700;125,800&display=swap" rel="stylesheet">
@@ -19,6 +20,7 @@
 <style>
 :root{--petrol:#0C2F38;--deep:#071E24;--foam:#EEF5F6;--aqua:#48B5C4;--hose:#FFC93C;--ink:#10242A;--mute:#4D666C;--line:#CFE0E3}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--foam);color:var(--ink);font:400 19px/1.6 Archivo,system-ui,sans-serif;font-stretch:100%}
 img,svg{display:block;max-width:100%}
@@ -160,6 +162,47 @@ legend:focus,.step h3:focus{outline:none}
 .backb[hidden],.next[hidden]{display:none}
 .actions:has(.next[hidden]) .backb{grid-column:1 / -1}
 .actions:has(.next[hidden]):has(.backb[hidden]){display:none}
+
+
+/* monthly plan */
+.plan{background:#fff}
+.plan .pgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,72px);align-items:start}
+.card{border-radius:24px;background:var(--petrol);color:#fff;padding:clamp(22px,3vw,32px)}
+.card .sub{color:var(--hose);margin-top:0}
+.card .sub+.seg,.card .seg+.sub{margin-top:0}
+.card .seg{margin-bottom:22px}
+.card .seg label{background:rgba(255,255,255,.08);color:#fff}
+.card .seg input:checked+label{background:var(--hose);color:var(--ink);border-color:var(--hose)}
+.punch{display:flex;gap:6px;margin-top:6px}
+.punch i{width:9px;height:9px;border-radius:50%;background:currentColor;opacity:.5}
+.card .btn{width:100%;margin-top:6px}
+.card .err{margin:10px 0 0;color:#FFB3BE}
+.card .done-note{margin-top:12px}
+.plan ul.why{margin:28px 0 0;padding:0;list-style:none;display:grid;gap:14px;max-width:44ch}
+.plan ul.why li{padding-left:30px;position:relative;color:var(--mute)}
+.plan ul.why li::before{content:"";position:absolute;left:0;top:.45em;width:14px;height:14px;border-radius:50%;background:var(--aqua)}
+@media (max-width:820px){.plan .pgrid{grid-template-columns:1fr}.card .seg{grid-template-columns:repeat(3,1fr)}}
+/* area check */
+.check{margin-top:40px;max-width:620px}
+.check label{font-weight:700;display:block;margin-bottom:10px}
+.check .in{display:flex;gap:10px}
+.check input{flex:1;min-width:0;min-height:60px;border-radius:16px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);color:#fff;padding:0 18px;font-size:19px}
+.check input::placeholder{color:#8FB0B6}
+.check output{display:block;margin-top:14px;font-weight:600;min-height:1.6em}
+.check output a{color:var(--hose)}
+.alist li.hit{background:var(--hose);color:var(--ink);border-color:var(--hose)}
+/* reviews, only shown once the owner adds real ones */
+.reviews{background:var(--foam)}
+.rlist{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+.rlist li{background:#fff;border-radius:20px;padding:24px;border-left:6px solid var(--hose)}
+.rlist p{margin:0 0 14px;font-size:19px}
+.rlist b{font-size:16px}
+.rlist span{color:var(--mute);font-size:15px}
+.rmore{margin-top:24px}
+.hours{margin:0 0 24px;font-weight:600}
+footer .priv{flex-basis:100%}
+footer details summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;color:#fff}
+footer details p{max-width:62ch;margin:4px 0 0}
 
 /* extras */
 .extras .egrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:40px}
@@ -384,6 +427,43 @@ footer a{color:#fff}
     </div>
   </section>
 
+  <section class="plan" id="plan" aria-labelledby="plan-h">
+    <div class="wrap pgrid">
+      <div>
+        <h2 id="plan-h">Washed every week without booking each time</h2>
+        <p class="lede">Pick how often and which wash. Karthik sends you a monthly price on WhatsApp before you agree to anything.</p>
+        <ul class="why">
+          <li>Same day and time each week, or tell us what suits you.</li>
+          <li>Skip a wash if you are away. Just message us.</li>
+          <li>Works for one car or a few in the same building.</li>
+        </ul>
+      </div>
+      <form class="card" id="planf" novalidate>
+        <p class="sub" id="pf-l">Washes a month</p>
+        <div class="seg" role="radiogroup" aria-labelledby="pf-l">
+          <div><input type="radio" name="freq" id="f2" value="2 washes a month"><label for="f2">2<span class="punch" aria-hidden="true"><i></i><i></i></span></label></div>
+          <div><input type="radio" name="freq" id="f4" value="4 washes a month (weekly)"><label for="f4">4<span class="punch" aria-hidden="true"><i></i><i></i><i></i><i></i></span></label></div>
+          <div><input type="radio" name="freq" id="f8" value="8 washes a month (twice a week)"><label for="f8">8<span class="punch" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></label></div>
+        </div>
+        <p class="sub" id="pw-l">Wash</p>
+        <div class="seg" role="radiogroup" aria-labelledby="pw-l">
+          <div><input type="radio" name="pwash" id="pw1" value="Outside wash"><label for="pw1">Outside</label></div>
+          <div><input type="radio" name="pwash" id="pw2" value="Inside clean"><label for="pw2">Inside</label></div>
+          <div><input type="radio" name="pwash" id="pw3" value="Full wash"><label for="pw3">Full</label></div>
+        </div>
+        <p class="sub" id="pc-l">Cars</p>
+        <div class="seg" role="radiogroup" aria-labelledby="pc-l">
+          <div><input type="radio" name="cars" id="c1" value="1 car"><label for="c1">1</label></div>
+          <div><input type="radio" name="cars" id="c2" value="2 cars"><label for="c2">2</label></div>
+          <div><input type="radio" name="cars" id="c3" value="3 or more cars"><label for="c3">3+</label></div>
+        </div>
+        <button class="btn y" type="submit">Ask for a monthly price</button>
+        <p class="err" id="perr" role="alert"></p>
+        <p class="done-note" id="psent" hidden>WhatsApp opened in a new tab. Press send there.</p>
+      </form>
+    </div>
+  </section>
+
   <section class="areas" id="areas" aria-labelledby="ar-h">
     <div class="wrap">
       <h2 id="ar-h">Where the van goes</h2>
@@ -391,6 +471,11 @@ footer a{color:#fff}
       <ul class="alist">
         <li>Banjara Hills</li><li>Jubilee Hills</li><li>Madhapur</li><li>Gachibowli</li><li>Kondapur</li><li>Hitech City</li><li>Kukatpally</li><li>Begumpet</li><li>Ameerpet</li><li>Manikonda</li>
       </ul>
+      <div class="check">
+        <label for="area">Check your area</label>
+        <div class="in"><input id="area" type="text" autocomplete="address-level2" placeholder="For example, Kondapur"></div>
+        <output id="area-out" for="area" aria-live="polite"></output>
+      </div>
       <p class="note">Somewhere else? Ask on WhatsApp. We say yes when we can.</p>
     </div>
   </section>
@@ -413,6 +498,14 @@ footer a{color:#fff}
     </div>
   </section>
 
+  <section class="reviews" id="reviews" aria-labelledby="rv-h" hidden>
+    <div class="wrap">
+      <h2 id="rv-h">What customers said</h2>
+      <ul class="rlist" id="rv-list"></ul>
+      <p class="rmore" id="rv-more" hidden><a class="btn d" href="#" target="_blank" rel="noopener">Read all reviews on Google</a></p>
+    </div>
+  </section>
+
   <section class="faq" id="faq" aria-labelledby="faq-h">
     <div class="wrap">
       <h2 id="faq-h">Questions people ask</h2>
@@ -427,6 +520,7 @@ footer a{color:#fff}
   <section class="contact" id="contact" aria-labelledby="ct-h">
     <div class="wrap">
       <h2 id="ct-h">Talk to Karthik</h2>
+      <p class="hours" id="hours" hidden></p>
       <a class="big" href="tel:+918688670527">+91 86886 70527</a>
       <div class="cta">
         <a class="btn d" href="https://wa.me/918688670527?text=Hello%20Rinse%2C%20I%20would%20like%20to%20book%20a%20car%20wash." target="_blank" rel="noopener">WhatsApp us</a>
@@ -439,7 +533,10 @@ footer a{color:#fff}
 <footer>
   <div class="wrap">
     <span>Rinse, doorstep car wash, Hyderabad</span>
+    <span id="ig" hidden><a href="#" rel="noopener">Instagram</a></span>
+    <span id="gst" hidden></span>
     <span>Photos: <a href="https://www.rawpixel.com/" rel="noopener">rawpixel</a>, public domain (CC0)</span>
+    <details class="priv"><summary>Privacy</summary><p>This site has no ads, no tracking and no cookies. A booking stays on your phone until you press send in WhatsApp. We use your name, address and number only to do the wash and reply to you.</p></details>
   </div>
 </footer>
 
@@ -539,6 +636,60 @@ footer a{color:#fff}
     const ul = document.getElementById('crew-list');
     store.forEach(s => { const li = document.createElement('li'); li.appendChild(mk(s.photo, s.caption || 'Rinse van and team')); if (s.caption) { const p = document.createElement('p'); p.textContent = s.caption; li.appendChild(p); } ul.appendChild(li); });
     document.getElementById('crew').hidden = false;
+  }).catch(() => {});
+})();
+</script>
+<script>
+(() => {
+  // Monthly plan request.
+  const f = document.getElementById('planf'), err = document.getElementById('perr');
+  const v = n => (f.querySelector(`[name="${n}"]:checked`) || {}).value;
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const freq = v('freq'), w = v('pwash'), c = v('cars');
+    if (!freq) { err.textContent = 'Pick how many washes a month.'; return; }
+    if (!w) { err.textContent = 'Pick a wash.'; return; }
+    if (!c) { err.textContent = 'Pick how many cars.'; return; }
+    err.textContent = '';
+    const text = `Hello Rinse, I would like a monthly plan.\nWashes: ${freq}\nWash: ${w}\nCars: ${c}\nPlease send me the monthly price.`;
+    window.open('https://wa.me/918688670527?text=' + encodeURIComponent(text), '_blank', 'noopener');
+    document.getElementById('psent').hidden = false;
+  });
+})();
+(() => {
+  // Area check against the list above.
+  const inp = document.getElementById('area'), out = document.getElementById('area-out');
+  const items = [...document.querySelectorAll('.alist li')];
+  const norm = t => t.toLowerCase().replace(/[^a-z]/g, '');
+  inp.addEventListener('input', () => {
+    const q = norm(inp.value);
+    items.forEach(li => li.classList.remove('hit'));
+    if (q.length < 3) { out.textContent = ''; return; }
+    const hit = items.find(li => norm(li.textContent).includes(q) || q.includes(norm(li.textContent)));
+    if (hit) { hit.classList.add('hit'); out.textContent = `Yes, the van comes to ${hit.textContent}.`; return; }
+    out.textContent = 'Not on our list yet. ';
+    const a = document.createElement('a');
+    a.href = 'https://wa.me/918688670527?text=' + encodeURIComponent(`Hello Rinse, do you come to ${inp.value.trim()}?`);
+    a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Ask if we can come';
+    out.appendChild(a);
+  });
+})();
+(() => {
+  // Business details from owner.json. Each part stays hidden until it is filled in.
+  fetch('owner.json?v=' + Date.now()).then(r => r.ok ? r.json() : null).then(o => {
+    if (!o) return;
+    const show = (id, fn) => { const el = document.getElementById(id); if (el) { fn(el); el.hidden = false; } };
+    if (o.instagram) show('ig', el => el.querySelector('a').href = o.instagram);
+    if (o.gstin) show('gst', el => el.textContent = 'GSTIN ' + o.gstin);
+    if (o.hours) show('hours', el => el.textContent = o.hours);
+    const rv = (o.reviews || []).filter(r => r && r.text);
+    if (rv.length) show('reviews', () => {
+      const ul = document.getElementById('rv-list');
+      rv.forEach(r => { const li = document.createElement('li'), p = document.createElement('p'), b = document.createElement('b'), sp = document.createElement('span');
+        p.textContent = '\u201C' + r.text + '\u201D'; b.textContent = r.name || 'Customer'; sp.textContent = r.source ? ', ' + r.source : '';
+        li.append(p, b, sp); ul.appendChild(li); });
+    });
+    if (o.googleReviews) show('rv-more', el => { el.querySelector('a').href = o.googleReviews; document.getElementById('reviews').hidden = false; });
   }).catch(() => {});
 })();
 </script>
