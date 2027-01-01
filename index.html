@@ -298,9 +298,119 @@ footer a{color:#fff}
 @keyframes drift{to{transform:scale(1.08) translate(-1.5%,-1%)}}
 
 .hero.rest,.hero.rest *,.hero.rest *::before,.hero.rest *::after{animation-play-state:paused!important}
+
+svg.ppl *{transform-box:view-box}
+svg.ppl.off *{animation-play-state:paused!important}
+
+.ppl{display:block;width:100%;height:auto}
+.steps-list+.ppl{margin-top:26px;border-radius:22px;max-width:520px}
+.areas .ppl{margin-top:30px;max-width:620px}
+.contact .ppl{width:min(180px,42%);float:right;margin:-10px 0 0 16px}
+@media (max-width:640px){.contact .ppl{float:none;margin:0 0 10px;width:150px}}
+.washer .sF{animation:rscrub .5s ease-in-out infinite alternate}
+.washer .eF{animation:rscrub .5s ease-in-out infinite alternate-reverse}
+@keyframes rscrub{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+.washer .hd{animation:rnod 1s ease-in-out infinite alternate}
+@keyframes rnod{to{transform:rotate(5deg)}}
+.suds2 circle{animation:rsud 1.2s cubic-bezier(.23,1,.32,1) infinite;transform-box:fill-box!important;transform-origin:center}
+.suds2 circle:nth-child(2){animation-delay:.3s}.suds2 circle:nth-child(3){animation-delay:.6s}.suds2 circle:nth-child(4){animation-delay:.9s}
+@keyframes rsud{0%{transform:scale(.4);opacity:0}30%{opacity:1}100%{transform:scale(1.15) translateY(-6px);opacity:0}}
+.drips circle{opacity:0;animation:rdrip 1.6s ease-in infinite}
+.drips circle:nth-child(2){animation-delay:.5s}.drips circle:nth-child(3){animation-delay:1s}
+@keyframes rdrip{0%{opacity:0;transform:none}20%{opacity:1}100%{opacity:0;transform:translateY(12px)}}
+.shine{animation:rshine 2.4s ease-in-out infinite}
+@keyframes rshine{0%,100%{opacity:.15;transform:translateX(0)}50%{opacity:.7;transform:translateX(30px)}}
+.van{animation:rvan 7s linear infinite}
+@keyframes rvan{from{transform:translateX(-130px)}to{transform:translateX(380px)}}
+.van .wheel{animation:rwheel .5s linear infinite}
+@keyframes rwheel{to{transform:rotate(360deg)}}
+.van{animation-name:rvan}.van>path:first-child{animation:rbump .3s ease-in-out infinite alternate}
+@keyframes rbump{to{transform:translateY(-1px)}}
+.laneln{animation:rlane .6s linear infinite}
+@keyframes rlane{to{transform:translateX(-26px)}}
+.waver .sL{animation:rhello .45s ease-in-out infinite alternate}
+@keyframes rhello{from{transform:rotate(-16deg)}to{transform:rotate(12deg)}}
+.waver .hd{animation:rnod 1.8s ease-in-out infinite alternate}
 </style>
 <script>(()=>{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('anim')})();</script>
 <script>document.documentElement.classList.add('js')</script>
+<script>
+// People figures with jointed arms and legs (shoulder, elbow, hip, knee, head), drawn as SVG.
+// Each site sets its own look with PPL.style({...}).
+window.PPL = (() => {
+  let S = { skin: '#B07246', hair: '#22150E', line: null, lw: 2, ink: '#14213D' };
+  const P = (d, w, c) => `<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+  const limb = (d, w, c) => (S.line ? P(d, w + S.lw * 2, S.line) : '') + P(d, w, c || S.skin);
+  const F = c => ` fill="${c}"` + (S.line ? ` stroke="${S.line}" stroke-width="${S.lw}" stroke-linejoin="round"` : '');
+  const shade = c => { if (!/^#[0-9a-f]{6}$/i.test(c)) return c; const n = parseInt(c.slice(1), 16); return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v * .8).toString(16).padStart(2, '0')).join(''); };
+  // joint: outer group is what CSS animates, inner group holds the resting angle
+  const J = (cls, x, y, base, inner) => `<g class="${cls}" style="transform-origin:${x}px ${y}px"><g transform="rotate(${base || 0} ${x} ${y})">${inner}</g></g>`;
+  const at = (x, y, sc, inner, cls, flip) => `<g class="${cls || ''}" style="transform-origin:${x}px ${y}px"><g transform="translate(${x} ${y}) scale(${flip ? -sc : sc} ${sc})">${inner}</g></g>`;
+
+  function faceSide(o) {
+    return `<circle cx="9" cy="-85" r="1.5" fill="${S.ink}"/><path d="M13.4 -84 l1.8 2.6 l-2 .5" stroke="${S.ink}" stroke-width="1.2" fill="none" stroke-linecap="round"/>` + P('M8.5 -78.5 q2.5 1.3 4.2 -.4', 1.5, S.ink);
+  }
+  function hairSide(o) {
+    const hc = o.hairColor || S.hair;
+    if (o.hair === 'long') return `<path d="M-8.5 -84 Q-7 -97 4 -96.5 Q13.5 -96 13.5 -88 Q6 -91 0 -88 Q-3 -80 -6 -66 Q-12 -74 -8.5 -84Z" fill="${hc}"/>`;
+    if (o.hair === 'bun') return `<circle cx="-8" cy="-92" r="5" fill="${hc}"/><path d="M-8.5 -83 Q-7 -97 4 -96.5 Q13.5 -96 13.5 -88 Q5 -90 -2 -86 Q-5 -82 -8 -78Z" fill="${hc}"/>`;
+    return `<path d="M-8.5 -81 Q-7.5 -96.5 4 -96.5 Q13.5 -96 13.5 -88 Q5 -91.5 -2 -86.5 Q-5 -83 -8 -77Z" fill="${hc}"/>`;
+  }
+  function hats(o, cx, top) {
+    let s = '';
+    if (o.cap) s += `<path d="M${cx - 11.5} ${top + 10} Q${cx - 9} ${top - 2} ${cx + 1} ${top - 1} Q${cx + 10} ${top} ${cx + 10.5} ${top + 9}Z" fill="${o.cap}"/><path d="M${cx + 8} ${top + 9} h9" stroke="${o.cap}" stroke-width="3.5" stroke-linecap="round"/>`;
+    if (o.hat) s += `<ellipse cx="${cx}" cy="${top + 4}" rx="18" ry="3.8" fill="${o.hat}"/><path d="M${cx - 9} ${top + 4} Q${cx - 8} ${top - 8} ${cx} ${top - 8} Q${cx + 8} ${top - 8} ${cx + 9} ${top + 4}Z" fill="${o.hat}"/>`;
+    if (o.toque) s += `<path d="M${cx - 10} ${top + 7} L${cx - 11} ${top - 3} Q${cx - 14} ${top - 14} ${cx - 4} ${top - 12} Q${cx} ${top - 20} ${cx + 5} ${top - 12} Q${cx + 14} ${top - 14} ${cx + 11} ${top - 3} L${cx + 10} ${top + 7}Z"${F(o.toque)}/>`;
+    return s;
+  }
+  // Side view, facing right, feet at (0,0), about 100 tall.
+  // o: shirt, pants, shorts, sleeve ('short'|'long'), apron, hair, cap/hat/toque, arms {F:[sh,el], B:[sh,el]}, legs {F:[hip,knee], B:[...]}, hold {F: svg at hand, B: svg}
+  function side(o) {
+    const A = o.arms || {}, L = o.legs || {}, H = o.hold || {}, sk = S.skin;
+    const arm = (k, far) => {
+      const [a, e] = A[k] || [8, -18], up = o.sleeve === 'none' ? sk : o.shirt, lo = o.sleeve === 'long' ? o.shirt : sk, t = c => far ? shade(c) : c;
+      return J('s' + k, 2, -66, a, limb('M2 -66 L2 -52', 6.5, t(up)) + J('e' + k, 2, -52, e, limb('M2 -52 L2 -40.5', 5.6, t(lo)) + `<circle cx="2" cy="-38" r="3.7"${F(t(sk))}/>` + (H[k] || '')));
+    };
+    const leg = (k, far) => {
+      const [h, kn] = L[k] || [0, 0], pa = far ? shade(o.pants || o.shirt) : (o.pants || o.shirt), sh = o.shorts ? (far ? shade(sk) : sk) : pa;
+      return J('h' + k, 0, -42, h, limb('M0 -42 L0 -22', 7.6, pa) + J('k' + k, 0, -22, kn, limb('M0 -22 L0 -5', 6.6, sh) + limb('M-1 -2.5 L8 -2.5', 5, o.shoes || '#2A2320')));
+    };
+    let s = arm('B', 1) + leg('B', 1) + leg('F', 0);
+    s += `<path d="M-7.5 -41 Q-10 -56 -5.5 -70 Q3 -75 9.5 -68 Q10.5 -56 7.5 -41 Z"${F(o.shirt)}/>`;
+    if (o.apron) s += `<path d="M7.5 -63 Q12 -50 10 -27 L-2 -27 Q-1 -45 3 -63Z"${F(o.apron)}/>`;
+    s += `<rect x="-.5" y="-77" width="6" height="8"${F(sk)}/>`;
+    s += J('hd', 2, -74, o.tilt || 0, `<circle cx="3" cy="-85" r="11"${F(sk)}/>` + hairSide(o) + faceSide(o) + hats(o, 2, -96));
+    s += arm('F', 0);
+    return s;
+  }
+  // Front view, feet at (0,0). o: shirt, pants, shorts, skirt, hair ('girl'|'boy'|'man'|'long'), cap/hat/toque, arms {L:[sh,el], R:[...]}, legs {L:[hip,knee], R:[...]}, hold {L,R}
+  function front(o) {
+    const A = o.arms || {}, L = o.legs || {}, H = o.hold || {}, sk = S.skin;
+    const leg = (sx, k) => { const [h, kn] = L[k] || [0, 0], pa = o.pants || sk;
+      return J('h' + k, sx * 6, -42, h, limb(`M${sx * 6} -42 L${sx * 7} -22`, 7.5, pa) + J('k' + k, sx * 7, -22, kn, limb(`M${sx * 7} -22 L${sx * 7} -5`, 6.5, o.shorts ? sk : pa) + `<ellipse cx="${sx * 9}" cy="-2.5" rx="6" ry="3"${F(o.shoes || '#2A2320')}/>`)); };
+    const arm = (sx, k) => { const [a, e] = A[k] || [0, 0], up = o.sleeve === 'none' ? sk : o.shirt, lo = o.sleeve === 'long' ? o.shirt : sk;
+      return J('s' + k, sx * 12, -66, a, limb(`M${sx * 12} -66 L${sx * 15} -52`, 6.5, up) + J('e' + k, sx * 15, -52, e, limb(`M${sx * 15} -52 L${sx * 16} -40.5`, 5.6, lo) + `<circle cx="${sx * 16}" cy="-38" r="3.7"${F(sk)}/>` + (H[k] || ''))); };
+    let s = leg(-1, 'L') + leg(1, 'R');
+    if (o.shorts) s += `<path d="M-12.5 -46 L-12.5 -28 L-1.5 -28 L0 -36 L1.5 -28 L12.5 -28 L12.5 -46Z"${F(o.shorts)}/>`;
+    s += `<rect x="-3.5" y="-76" width="7" height="9"${F(sk)}/>`;
+    s += `<path d="M-13 -69 Q-15 -54 -11 -41 Q0 -37 11 -41 Q15 -54 13 -69 Q0 -73 -13 -69Z"${F(o.shirt)}/>`;
+    if (o.apron) s += `<path d="M-9 -62 L9 -62 L11 -30 L-11 -30Z"${F(o.apron)}/>`;
+    if (o.tapeNeck) s += `<path d="M-9 -70 Q-10 -58 -8 -46 M9 -70 Q10 -58 8 -46" stroke="${o.tapeNeck}" stroke-width="3" fill="none"/>`;
+    s += arm(-1, 'L') + arm(1, 'R');
+    const hc = o.hairColor || S.hair;
+    let h = '';
+    if (o.hair === 'long') h += `<path d="M-13 -84 Q-14 -66 -10 -62 L10 -62 Q14 -66 13 -84Z" fill="${hc}"/>`;
+    h += `<circle cx="0" cy="-86" r="12"${F(sk)}/>`;
+    if (o.hair === 'long' || o.hair === 'girl') h += `<path d="M-12.5 -87 A12.5 12.5 0 0 1 12.5 -87 Q6 -94 0 -91 Q-6 -94 -12.5 -87Z" fill="${hc}"/>`;
+    else if (o.hair) h += `<path d="M-12.5 -87 A12.5 12.5 0 0 1 12.5 -87 Q4 -93 -4 -91 Q-9 -91 -12.5 -87Z" fill="${hc}"/>`;
+    h += `<circle cx="-4.5" cy="-86" r="1.6" fill="${S.ink}"/><circle cx="4.5" cy="-86" r="1.6" fill="${S.ink}"/>` + P('M-4.5 -80.5 q4.5 3.5 9 0', 1.7, S.ink);
+    h += hats(o, 0, -97);
+    s += J('hd', 0, -76, 0, h);
+    return s;
+  }
+  return { style: o => (S = { ...S, ...o }), side, front, at, J, shade, P };
+})();
+</script>
 </head>
 <body>
 <a class="skip" href="#book">Skip to booking</a>
@@ -446,6 +556,7 @@ footer a{color:#fff}
           <li><div><b>The van arrives</b><span>We park next to your car and get to work.</span></div></li>
           <li><div><b>You check it</b><span>We walk round the car with you before we leave.</span></div></li>
         </ol>
+        <svg class="ppl" data-p="wash" role="img" aria-label="Drawing: a Rinse washer scrubbing a car door with a sponge"></svg>
       </div>
     </div>
   </section>
@@ -512,6 +623,7 @@ footer a{color:#fff}
         <output id="area-out" for="area" aria-live="polite"></output>
       </div>
       <p class="note">Somewhere else? Ask on WhatsApp. We say yes when we can.</p>
+        <svg class="ppl" data-p="drive" role="img" aria-label="Drawing: the Rinse van driving to a customer"></svg>
     </div>
   </section>
 
@@ -555,6 +667,7 @@ footer a{color:#fff}
   <section class="contact" id="contact" aria-labelledby="ct-h">
     <div class="wrap">
       <h2 id="ct-h">Talk to Karthik</h2>
+        <svg class="ppl" data-p="hello" role="img" aria-label="Drawing: Karthik waving"></svg>
       <p class="hours" id="hours" hidden></p>
       <a class="big" href="tel:+918688670527">+91 86886 70527</a>
       <div class="cta">
@@ -735,5 +848,28 @@ const ul=document.querySelector('.alist');[...ul.children].forEach((li,i)=>li.st
 </script>
 <script>
 (()=>{const h=document.querySelector('.hero');if(!h||!('IntersectionObserver' in window))return;new IntersectionObserver(([e])=>h.classList.toggle('rest',!e.isIntersecting)).observe(h)})();</script>
+<script>
+(()=>{if(!window.PPL)return;
+PPL.style({skin:'#B07246',line:null});const {side,front,at}=PPL;
+const SC={
+wash:()=>['0 0 320 170',`<rect width="320" height="170" fill="#EEF5F6"/><rect y="150" width="320" height="20" fill="#CFE0E3"/>
+<path d="M124 140 V112 Q126 99 146 97 L176 95 L198 72 Q204 66 216 66 L262 66 Q272 66 280 76 L298 97 Q314 101 314 117 V140Z" fill="#2E6F7E"/>
+<path d="M203 75 L216 72 H258 Q266 72 272 80 L286 96 H190Z" fill="#B7D3D8"/><path d="M238 72 V96" stroke="#2E6F7E" stroke-width="5"/>
+<g class="rw1"><circle cx="152" cy="142" r="16" fill="#10242A"/><circle cx="152" cy="142" r="6" fill="#CFE0E3"/></g><g><circle cx="282" cy="142" r="16" fill="#10242A"/><circle cx="282" cy="142" r="6" fill="#CFE0E3"/></g>
+<path class="shine" d="M150 110 q30 -4 60 0" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".5"/>
+${at(84,150,1.15,side({shirt:'#0C2F38',pants:'#263F45',cap:'#FFC93C',arms:{F:[-62,-34],B:[14,-30]},hold:{F:'<rect x="-4" y="-45" width="13" height="10" rx="3.5" fill="#FFC93C"/>',B:'<path d="M-7 -36 h18 l-3 15 h-12z" fill="#48B5C4"/><path d="M-6 -36 q8 -9 16 0" stroke="#10242A" stroke-width="1.6" fill="none"/>'}}),'washer')}
+<g class="suds2" fill="#fff" stroke="#CFE0E3" stroke-width="1.2"><circle cx="128" cy="90" r="5"/><circle cx="136" cy="100" r="4"/><circle cx="126" cy="104" r="3.5"/><circle cx="140" cy="88" r="3"/></g>
+<g class="drips" fill="#48B5C4"><circle cx="170" cy="140" r="2"/><circle cx="230" cy="141" r="2"/><circle cx="198" cy="140" r="1.8"/></g>`],
+drive:()=>['0 0 360 120',`<rect y="94" width="360" height="26" fill="#0C2F38"/><path class="laneln" d="M-30 107 H390" stroke="#4D666C" stroke-width="2.5" stroke-dasharray="14 12"/>
+<g class="van"><path d="M0 90 V52 Q0 44 8 44 H80 Q88 44 94 52 L106 67 Q112 69 112 77 V90Z" fill="#FFC93C"/><path d="M82 50 H89 L101 66 H82Z" fill="#B7D3D8"/>
+<circle cx="90" cy="58" r="5.5" fill="#B07246"/><path d="M84.5 57 Q86 50 91 51 Q96 52 95.5 57Z" fill="#0C2F38"/><path d="M94 56 h4" stroke="#0C2F38" stroke-width="2" stroke-linecap="round"/><path d="M86 66 v-3" stroke="#0C2F38" stroke-width="6" stroke-linecap="round"/>
+<text x="12" y="74" font-family="Archivo,sans-serif" font-weight="800" font-size="17" fill="#0C2F38">Rinse.</text><path d="M60 60 q4 -8 8 0 a4 4 0 0 1 -8 0z" fill="#0C2F38"/>
+<g class="wheel" style="transform-origin:26px 91px"><circle cx="26" cy="91" r="10" fill="#10242A"/><path d="M19 91 h14" stroke="#CFE0E3" stroke-width="2.5"/></g><g class="wheel" style="transform-origin:92px 91px"><circle cx="92" cy="91" r="10" fill="#10242A"/><path d="M85 91 h14" stroke="#CFE0E3" stroke-width="2.5"/></g></g>`],
+hello:()=>['0 0 200 170',`${at(100,166,1.38,front({shirt:'#0C2F38',pants:'#263F45',cap:'#0C2F38',arms:{L:[150,-25],R:[-12,-18]},hold:{R:'<rect x="12" y="-44" width="9" height="15" rx="2" fill="#10242A"/>'}}),'waver')}`]
+};
+document.querySelectorAll('svg.ppl[data-p]').forEach(s=>{const f=SC[s.dataset.p];if(!f)return;const [vb,b]=f();s.setAttribute('viewBox',vb);s.innerHTML=b});
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('off',!e.isIntersecting)));document.querySelectorAll('svg.ppl').forEach(s=>io.observe(s))}
+})();
+</script>
 </body>
 </html>
