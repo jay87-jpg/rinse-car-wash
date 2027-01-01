@@ -266,7 +266,20 @@ footer a{color:#fff}
 @media (min-width:821px){footer{padding-bottom:36px}}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* motion round 2: squeegee wipe on the wash photos, chips roll in, punch holes pop */
+.anim .wash img{clip-path:inset(0 100% 0 0 round 22px);transition:clip-path .9s cubic-bezier(.77,0,.175,1)}
+.anim .wash:nth-child(2) img{transition-delay:.12s}.anim .wash:nth-child(3) img{transition-delay:.24s}
+.anim .wash.vis img{clip-path:inset(0 0 0 0 round 22px)}
+.anim .alist li{opacity:0;transform:translateY(10px);transition:opacity .4s cubic-bezier(.23,1,.32,1),transform .4s cubic-bezier(.23,1,.32,1)}
+.anim .alist.vis li{opacity:1;transform:none}
+.seg input:checked+label .punch i{animation:punch .32s cubic-bezier(.23,1,.32,1) both}
+.punch i:nth-child(2){animation-delay:.04s}.punch i:nth-child(3){animation-delay:.08s}.punch i:nth-child(4){animation-delay:.12s}.punch i:nth-child(5){animation-delay:.16s}.punch i:nth-child(6){animation-delay:.2s}.punch i:nth-child(7){animation-delay:.24s}.punch i:nth-child(8){animation-delay:.28s}
+@keyframes punch{from{transform:scale(.4);opacity:0}}
+.alist li.hit{animation:hit .4s cubic-bezier(.23,1,.32,1)}
+@keyframes hit{50%{transform:scale(1.08)}}
 </style>
+<script>(()=>{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('anim')})();</script>
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -693,6 +706,11 @@ footer a{color:#fff}
     if (o.googleReviews) show('rv-more', el => { el.querySelector('a').href = o.googleReviews; document.getElementById('reviews').hidden = false; });
   }).catch(() => {});
 })();
+</script>
+<script>
+(()=>{const h=document.documentElement;if(!h.classList.contains('anim'))return;const seen=(els,o)=>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');io.unobserve(e.target)}}),o||{threshold:.2});els.forEach(el=>io.observe(el))};
+seen([...document.querySelectorAll('.wash')]);
+const ul=document.querySelector('.alist');[...ul.children].forEach((li,i)=>li.style.transitionDelay=i*45+'ms');seen([ul]);})();
 </script>
 </body>
 </html>
